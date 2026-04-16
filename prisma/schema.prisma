@@ -1,0 +1,60 @@
+// ============================================
+// Prisma Schema — CTEC Member Management
+// ============================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ── Enums ─────────────────────────────────────
+
+enum Role {
+  ADMIN
+  MEMBER
+}
+
+// ── User (Authentication) ─────────────────────
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  name      String
+  role      Role     @default(MEMBER)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  membersCreated Member[] @relation("CreatedByUser")
+
+  @@map("users")
+}
+
+// ── Member (CTEC Association) ─────────────────
+
+model Member {
+  id                String   @id @default(uuid())
+  name              String
+  phoneNumber       String   @map("phone_number")
+  whatsappNumber    String?  @map("whatsapp_number")
+  imageUrl          String?  @map("image_url")
+  batch             Int      @map("batch_number")
+  jobLocation       String   @map("job_location")
+  permanentLocation String   @map("permanent_location")
+  livingLocation    String   @map("living_location")
+  industryName      String   @map("industry_name")
+  jobPosition       String   @map("job_position")
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  createdBy   User   @relation("CreatedByUser", fields: [createdById], references: [id])
+  createdById String @map("created_by_id")
+
+  @@map("members")
+}
